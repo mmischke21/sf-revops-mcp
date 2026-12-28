@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that gives Claude **purpose-built, read-only RevOps tools** for Salesforce. With a generic "run any query" connector, the AI has to work out the rules every time. This server builds the business rules into the tools, so pipeline hygiene, duplicate detection and lead quality checks run the same way on every request.
 
-> Built by Michael Mischke, Senior Salesforce Admin / GTM Systems.
+> Built by Michael Mischke, Salesforce Administrator.
 
 ## Tools
 
@@ -23,7 +23,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives Claude **purpose-bui
 - **Read-only by design.** No tool can create, update or delete records, and `run_soql` accepts only SELECT.
 - **Least privilege.** Connects as a dedicated integration user through the OAuth 2.0 Client Credentials flow, so Claude sees only what that user's permission set allows.
 - **Business rules in plain Python.** All logic lives in `checks.py`, separate from the Salesforce API calls, which makes it easy to review and to unit test. Stage names, thresholds and free-email domains are constants at the top of that file.
-- **Tested against real org data.** `tests/` holds a snapshot of the demo org with known answers.
+- **Tested with known answers.** `tests/` holds a snapshot of a demo org and the expected result of each check.
 
 ## Setup
 
@@ -39,7 +39,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives Claude **purpose-bui
 
 ### 2. Local install
 ```bash
-git clone <this repo> && cd sf-revops-mcp
+git clone https://github.com/mmischke21/sf-revops-mcp.git && cd sf-revops-mcp
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env   # then fill in SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET
