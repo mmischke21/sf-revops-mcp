@@ -28,7 +28,13 @@ An [MCP](https://modelcontextprotocol.io) server that gives Claude **purpose-bui
 ## Setup
 
 ### 1. Salesforce: integration user and External Client App
-1. Create an integration user with a **read-only** permission set: Read on Account, Opportunity and Lead, plus *API Enabled*.
+1. Create an integration user with API access. I used a user with the *Salesforce Integration* license and the *Minimum Access - API Only Integrations* profile, which includes API access. Then deploy the included read-only permission set, [`RevOps_MCP_Read_Only`](force-app/main/default/permissionsets/RevOps_MCP_Read_Only.permissionset-meta.xml), and assign it to that user. With the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli), from a clone of this repo:
+   ```bash
+   sf org login web --alias revops   # sign in as an admin
+   sf project deploy start --source-dir force-app/main/default/permissionsets --target-org revops
+   sf org assign permset --name RevOps_MCP_Read_Only --on-behalf-of <integration-username> --target-org revops
+   ```
+   The permission set grants Read on Account, Opportunity and Lead and on selected fields. It doesn't grant *API Enabled*, so that has to come from the user's profile. A user with the *Salesforce Integration* license also needs the *Salesforce API Integration* permission set license.
 2. In Setup, open **External Client App Manager**, click **New External Client App**, and name it `RevOps MCP Server`.
 3. Enable OAuth:
    - **Callback URL:** `https://login.salesforce.com/services/oauth2/callback` (the Client Credentials flow doesn't use it, but the field is required)
@@ -45,6 +51,14 @@ pip install -e ".[dev]"
 cp .env.example .env   # then fill in SF_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET
 pytest                 # 24 tests, no Salesforce connection needed
 ```
+
+### Optional: load demo data
+[`scripts/load_demo_data.py`](scripts/load_demo_data.py) loads the snapshot in `tests/fixtures.py` into a Developer Edition org without NPSP. It uses your Salesforce CLI login (an admin, not the integration user) and only previews unless you add `--apply`:
+```bash
+python scripts/load_demo_data.py --org revops --user <admin-username>           # preview
+python scripts/load_demo_data.py --org revops --user <admin-username> --apply   # write
+```
+`--apply` adds missing records and resets matching open opportunities to the snapshot values. It never deletes records.
 
 ### 3. Try it in the MCP Inspector
 ```bash
@@ -84,6 +98,9 @@ src/sf_revops_mcp/
 tests/
   fixtures.py    Snapshot of the demo org
   test_checks.py Expected results for every check
+scripts/
+  load_demo_data.py  Loads or resets the demo data
+force-app/       Read-only permission set (Salesforce metadata)
 ```
 
 ## Roadmap
